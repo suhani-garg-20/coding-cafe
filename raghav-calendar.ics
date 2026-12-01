@@ -1,0 +1,16 @@
+import icalendar
+import recurring_ical_events
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
+IST = ZoneInfo("Asia/Kolkata")
+
+with open("raghav-calendar.ics", "rb") as f:
+    cal = icalendar.Calendar.from_ical(f.read())
+
+# every single session between two dates (end date not included),
+# with repeats expanded, moved sessions moved and cancelled sessions removed
+for event in recurring_ical_events.of(cal).between(date(2026, 11, 19), date(2026, 11, 20)):
+    start = event.decoded("DTSTART")          # a datetime (or a date, for all-day events)
+    end = event.decoded("DTEND")
+    print(start, end, event["SUMMARY"], event.get("X-MICROSOFT-CDO-BUSYSTATUS"))
